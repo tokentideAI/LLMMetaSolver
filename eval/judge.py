@@ -373,6 +373,13 @@ def change_variable_types(code):
     return None, None
 
 
+def objective_matches_reference(predicted, reference):
+    """Apply the strict relative-error rule to finite numeric objectives."""
+    if not (np.isfinite(predicted) and np.isfinite(reference)):
+        return False
+    return bool(abs(predicted - reference) / (abs(reference) + 1e-6) < 1e-6)
+
+
 def variable_type_retry_reason(detail, expected_answer):
     """Return why an otherwise executable answer should receive one retry."""
     if expected_answer is None or detail.get("timeout") or detail.get("returncode") != 0:
@@ -380,7 +387,7 @@ def variable_type_retry_reason(detail, expected_answer):
     if output_indicates_infeasible(detail.get("stdout", ""), detail.get("stderr", "")):
         return "infeasible_output_for_numeric_answer"
     solver_result = detail.get("solver_result")
-    if solver_result is not None and np.abs(solver_result - expected_answer) >= 0.01:
+    if solver_result is not None and not objective_matches_reference(solver_result, expected_answer):
         return "numeric_mismatch"
     return None
 
@@ -500,7 +507,7 @@ def check_result_detail(
     if expected_no_finite_solution:
         detail["error_type"] = int(result_indicates_no_finite_solution(solver_result, result.stdout, result.stderr))
     elif sub_answer is not None and solver_result is not None:
-        detail["error_type"] = int(np.abs(solver_result-sub_answer)<0.01)
+        detail["error_type"] = int(objective_matches_reference(solver_result, sub_answer))
     elif sub_answer == solver_result:
         detail["error_type"] = 1
     elif output_indicates_infeasible(result.stdout, result.stderr):
@@ -565,7 +572,7 @@ from tqdm import tqdm
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-JUDGEMENT_PROTOCOL = "orstar-eval3-judgement-v2"
+JUDGEMENT_PROTOCOL = "orstar-eval3-judgement-v3"
 RESULT_KEY = {
     0: "wrong",
     1: "correct",
@@ -787,11 +794,13 @@ def validate_resume_rows(
         source_index = source_key_map[key]
         existing_row = existing_rows[existing_index]
         metadata = existing_row.get("_eval3") or {}
-        if isinstance(metadata, dict):
-            if "judge_protocol" in metadata and metadata["judge_protocol"] != JUDGEMENT_PROTOCOL:
-                raise ValueError(f"Cannot resume because judge protocol mismatch at key={key}")
-            if "variable_type_retry" in metadata and metadata["variable_type_retry"] != variable_type_retry:
-                raise ValueError(f"Cannot resume because variable_type_retry mismatch at key={key}")
+        if not isinstance(metadata, dict) or metadata.get("judge_protocol") != JUDGEMENT_PROTOCOL:
+            raise ValueError(
+                f"Cannot resume because judge protocol mismatch at key={key}; "
+                "rerun with --overwrite or choose a new --output_path."
+            )
+        if "variable_type_retry" in metadata and metadata["variable_type_retry"] != variable_type_retry:
+            raise ValueError(f"Cannot resume because variable_type_retry mismatch at key={key}")
         if normalize_judged_row_for_resume(existing_row) != source_rows[source_index]:
             raise ValueError(f"Cannot resume because judged row mismatch at key={key}")
 
@@ -935,7 +944,10 @@ def judge_file(
 ) -> dict[str, Any]:
     rows = read_jsonl(response_path)
     judged_path, errors_path = output_paths(response_path, input_root, output_root)
-    existing_rows, _ = load_resumable_jsonl(judged_path)
+    if args.overwrite:
+        existing_rows = []
+    else:
+        existing_rows, _ = load_resumable_jsonl(judged_path)
     existing_key_map, can_resume_by_key = build_response_key_map(existing_rows) if existing_rows else ({}, True)
     response_key_map, response_has_keys = build_response_key_map(rows) if rows else ({}, True)
 
@@ -993,7 +1005,7 @@ def judge_file(
 
     judged_path.parent.mkdir(parents=True, exist_ok=True)
     errors_path.parent.mkdir(parents=True, exist_ok=True)
-    with judged_path.open("a", encoding="utf-8") as judged_handle:
+    with judged_path.open("w" if args.overwrite else "a", encoding="utf-8") as judged_handle:
         for local_index, detail in check_rows_stream(
             remaining_rows,
             args.solver_name,

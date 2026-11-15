@@ -34,13 +34,17 @@ See [data/README.md](data/README.md) for the schema, embedded CSV assets, loadin
 example, and checksum.
 
 ## Evaluation
+
+To rejudge saved responses under the current criterion, run
+`INPUT_PATH=outputs/evaluation bash eval/judge.sh --overwrite`.
+
 ### Evaluation on the calssical LLMs for optimization modeling benchmark
 We evaluate on seven NL-to-Opt benchmarks: NL4Opt,
 MAMO-EasyLP and MAMO-ComplexLP, IndustryOR,
 OptMATH-Bench, OptiBench, and MIPLIB-NL (Li et al., 2026).
 The first six use self-contained textual inputs, while MIPLIB-NL introduces file-grounded,
 industrial-scale optimization tasks that demand the ability to dynamically read and process external data files at runtime.
-Following the rigorous evaluation protocol used by  [SIRL](https://huggingface.co/chenyitian-shanshu/SIRL), a solution is considered valid if the relative error is less than 1e-6.
+Following the rigorous evaluation protocol used by  [SIRL](https://huggingface.co/chenyitian-shanshu/SIRL), a numeric solution is considered correct if `abs(pred-truth)/(abs(truth)+1e-6) < 1e-6`. The same criterion determines numeric-mismatch retries.
 The performance metrics are as follows:
 
 | Method | Self-contained | | | | | | File-grounded | Avg. |
