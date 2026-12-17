@@ -19,6 +19,8 @@ SDRL leverages the empirical complementarity of these three strategy families th
 
 ## 📢 News & Updates
 
+- **[2026.12.17]** 🎉  **Paper Accepted at ICLR 2027**!  Our paper has been accepted at ICLR 2027!
+
 - **[2026.11.12]** 🔬 Dataset & Evaluation Update: We release the training dataset and extend our evaluation to Automatic Algorithm Design (AAD) and FrontierOR benchmarks, providing new results on LLM-driven algorithm discovery and feasibility verification across challenging optimization problems.
 
 - **[2026.10.08]** 🚀 **Model & Code Release:** Model checkpoint and benchmark inference code are now available on [GitHub](https://github.com/tokentideAI/LLMMetaSolver) and Hugging Face ([SDRL-Qwen3-4B](https://huggingface.co/tokentideAI/SDRL-Qwen3-4B) & [SDRL-Qwen3-32B](https://huggingface.co/tokentideAI/SDRL-Qwen3-32B)).
