@@ -248,3 +248,7 @@ If you find the proposed SDRL framework useful or relevant to your research, ple
   year={2026}
 }
 ```
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=tokentideAI/LLMMetaSolver&type=date&legend=top-left)](https://www.star-history.com/#tokentideAI/LLMMetaSolver&type=date&legend=top-left)
