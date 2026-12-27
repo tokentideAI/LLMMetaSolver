@@ -20,22 +20,21 @@ def solve_mad_optimization():
     # C2: Sector Limits (Sector_ID, Limit)
     df_c2 = pd.read_csv('data/C2.csv').rename(columns={'MaxCount': 'Limit'})
 
-    # C3 is a wide matrix: rows are metrics and columns are Stock_0, Stock_1, ...
+    # C3 is a wide matrix: rows are metrics and columns are stock IDs
     c3_wide = pd.read_csv('data/C3.csv', index_col=0)
     c3_wide.index.name = 'MetricID'
     df_c3 = c3_wide.reset_index().melt(
         id_vars='MetricID', var_name='StockID', value_name='Score'
     )
-    df_c3['StockID'] = df_c3['StockID'].str.extract(r'(\d+)$')[0].astype(int)
+    df_c3['StockID'] = df_c3['StockID'].astype(int)
 
-    # C4 is a wide matrix: rows are indicators and columns are Stock_0, Stock_1, ...
+    # C4 is a wide matrix: rows are indicators and columns are stock IDs
     c4_wide = pd.read_csv('data/C4.csv', index_col=0)
     c4_wide.index.name = 'IndicatorID'
     df_c4 = c4_wide.reset_index().melt(
         id_vars='IndicatorID', var_name='StockID', value_name='Sensitivity'
     )
-    df_c4['IndicatorID'] = df_c4['IndicatorID'].str.extract(r'(\d+)$')[0].astype(int)
-    df_c4['StockID'] = df_c4['StockID'].str.extract(r'(\d+)$')[0].astype(int)
+    df_c4['StockID'] = df_c4['StockID'].astype(int)
 
     # C5: Economic Indicator Target Values (Indicator_ID, Target)
     df_c5 = pd.read_csv('data/C5.csv').rename(columns={'TargetValue': 'Target'})
