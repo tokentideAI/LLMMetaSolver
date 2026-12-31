@@ -186,6 +186,14 @@ You must structure your response exactly as follows:
 3. The absolute final line of your Python script must be exactly: `print("Result:", objective_value)` (replace objective_value with your final computed variable)."""
 ```
 
+### Training Data
+
+You can find he cleaned training subset  under `data/` folder, which contains 20,320 instances, combining self-contained textual problems with file-grounded industrial instances whose parameters are distributed across external JSON and CSV files. This mixed-format scheme is available on Hugging Face:
+
+**[tokentideAI/LLMMetaSolver — Training Dataset](https://huggingface.co/datasets/tokentideAI/LLMMetaSolver)**
+
+The dataset repository includes the schema, embedded CSV assets, loading examples, and checksum. For direct use via GitHub, the raw parquet file is also available at data/train.parquet (22.2 MiB).
+
 ### Quick start
 
 ```python
