@@ -23,9 +23,13 @@ ORSTAR_DIR = SCRIPT_DIR.parent
 DEFAULT_DATA_PATH = ORSTAR_DIR / "test_data"
 DEFAULT_OUTPUT_PATH = SCRIPT_DIR / "inference_outputs"
 DEFAULT_MIPLIB_DATA_NAME = (
-    "MIPLIB-NL-Fixed/MIPLIB_train_v2_compact.jsonl"
-    if (DEFAULT_DATA_PATH / "MIPLIB-NL-Fixed" / "MIPLIB_train_v2_compact.jsonl").is_file()
-    else "MIPLIB.jsonl"
+    "MIPLIB_fixed.jsonl"
+    if (DEFAULT_DATA_PATH / "MIPLIB_fixed.jsonl").is_file()
+    else (
+        "MIPLIB-NL-Fixed/MIPLIB_train_v2_compact.jsonl"
+        if (DEFAULT_DATA_PATH / "MIPLIB-NL-Fixed" / "MIPLIB_train_v2_compact.jsonl").is_file()
+        else "MIPLIB_fixed.jsonl"
+    )
 )
 DEFAULT_DATA_NAMES = [
     "MAMO_ComplexLP_fixed.jsonl",
@@ -34,7 +38,6 @@ DEFAULT_DATA_NAMES = [
     "NL4OPT.jsonl",
     "OptiBench.jsonl",
     "MAMO_EasyLP_fixed.jsonl",
-    "LogIOR.jsonl",
     DEFAULT_MIPLIB_DATA_NAME,
 ]
 

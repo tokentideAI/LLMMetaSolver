@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 import numpy as np
 
@@ -199,6 +202,26 @@ def resolve_execution_cwd(item):
     if instance_cwd.is_dir():
         return str(instance_cwd)
     return None
+
+
+@contextlib.contextmanager
+def isolated_execution_cwd(source_cwd):
+    """Run generated code inside a fresh temporary workspace.
+
+    For MIPLIB-NL instances, only ``data/`` is copied into the temporary
+    directory so generated scripts cannot mutate benchmark CSVs or read
+    ``instance.json`` / ``solve.py``.
+    """
+    with tempfile.TemporaryDirectory(prefix="orstar_eval_") as tmp_dir:
+        if source_cwd:
+            source_data = Path(source_cwd) / "data"
+            if source_data.is_dir():
+                shutil.copytree(
+                    source_data,
+                    Path(tmp_dir) / "data",
+                    copy_function=shutil.copyfile,
+                )
+        yield tmp_dir
 
 
 def resolve_execution_timeout(item, execution_timeout=None):
@@ -470,15 +493,16 @@ def check_result_detail(
     detail["execution_timeout"] = timeout_seconds
     detail["memory_limit_mb"] = parse_memory_limit_mb()
     try:
-        result = subprocess.run(
-            [sys.executable, '-c', EXECUTION_WRAPPER],
-            input=execution_code,
-            capture_output=True,
-            text=True,
-            timeout=timeout_seconds,
-            env=execution_env,
-            cwd=execution_cwd,
-        )
+        with isolated_execution_cwd(execution_cwd) as runtime_cwd:
+            result = subprocess.run(
+                [sys.executable, '-c', EXECUTION_WRAPPER],
+                input=execution_code,
+                capture_output=True,
+                text=True,
+                timeout=timeout_seconds,
+                env=execution_env,
+                cwd=runtime_cwd,
+            )
     except subprocess.TimeoutExpired as e:
         detail["timeout"] = True
         detail["stdout"] = truncate_exec_output(getattr(e, "stdout", None) or getattr(e, "output", None))
